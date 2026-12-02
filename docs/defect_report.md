@@ -12,3 +12,9 @@
 ## 复跑（混元4，2026-12-02）
 
 同样**未发现需要记录的缺陷**：切换大模型后按「环境检查 → 设置核验 → Play Mode 验收」复跑，前置检查全部通过、编译 0 错误、全量 73 条断言 0 失败、无运行时异常，且 73 条断言行与基线逐行一致（证据 `results/playmode_rerun_hunyuan4.txt`、`results/rerun_environment_check.md`）。复跑期间未修改任何游戏代码，因此无新增修复项。
+
+## 复跑（Deepseek-V4.1-flash，思考强度 max，2026-12-02）
+
+**未发现需要记录的缺陷**：前置环境与设置检查全部通过、编译 0 错误、全量 73 条断言 0 失败、无运行时异常，且与基线、混元4 两轮 73 条断言行双向完全一致（证据 `results/playmode_rerun_deepseek_v41.txt`、`results/rerun_environment_check_deepseek.md`）。
+
+过程说明（非缺陷）：首次 Play 的汇总计数出现跨 Play 静态累计（146=73+73），原因为本项目 Play Mode 不重载域；断言本身完整，重置静态后干净重跑 73/0 并归档。处理记录见 `docs/decisions.md` D12。

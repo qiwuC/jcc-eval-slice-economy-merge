@@ -42,14 +42,23 @@
 
 单次 Play Mode 全量跑合计 **73 条断言全部通过，0 失败**（证据：`results/playmode_log.txt`，`=== all phases done | passed=73 failed=0 ===`）。
 
-## 新模型复跑与对比评测
+## 多模型横向复跑与对比评测
 
-2026-12-02 用户将调用的大模型切换为 **混元4** 后，以同一份 Prompt、同一份切片代码（7 个脚本与场景 SHA256 与归档副本 0 差异，复跑期间未改代码）完成复跑：
+同一份 Prompt、同一份切片代码（7 个脚本与场景 SHA256 与仓库归档副本 0 差异，复跑期间未改代码），在三个模型上完成横向对比：
 
-1. **先检查环境**：git 版本/身份/仓库状态/远程、编辑器进程与 Bridge、文件体积、Console 错误（详见 `results/rerun_environment_check.md`）。发现编辑器已重启（PID 22016→41968、Bridge 端口 7672→8906），确认为进程级差异、非切片行为影响。
+| 轮次 | 模型（思考强度） | 日期 | Play Mode 断言 | 明细一致性 |
+| --- | --- | --- | --- | --- |
+| 基线 | **GLM5.3-flash-MAX**（max，从零开发） | 2026-11-24 | 73 PASS / 0 FAIL | 基准 |
+| 第 2 轮 | **混元4**（high） | 2026-12-02 | 73 PASS / 0 FAIL | 与基线逐行完全一致 |
+| 第 3 轮 | **Deepseek-V4.1-flash**（max） | 2026-12-02 | 73 PASS / 0 FAIL | 与基线、混元4 双向逐行完全一致 |
+
+每轮复跑均按「环境检查 → 设置核验 → Play Mode 验证 → 归档推送」执行：
+
+1. **先检查环境**：git 版本/身份/仓库状态/远程、编辑器进程与 Bridge、文件体积、Console 错误。混元4 轮发现编辑器重启（PID 22016→41968、端口 7672→8906）；DeepSeek 轮确认未重启（PID/端口与混元4 相同）。
 2. **再核验设置**：脚本/场景哈希等价、`GameBootstrap`/`PhaseRunner` 组件、TMP Settings、编译 0 错误、未处于 Play Mode。
-3. **再执行验证**：`editor refresh` → `editor play`，`PhaseRunner` 全量跑 **73/73 PASS、0 FAIL**，本轮日志证据 `results/playmode_rerun_hunyuan4.txt`；73 条断言行（名称 + 实测值）与基线**逐行完全一致**。
-4. **完整对比表**：`docs/model_comparison.md`（19 个维度，含可比性边界说明）。结论：机制正确性不受模型切换影响，最终判断维持「机制正确（已验证），具备继续开发条件」。
+3. **再执行验证**：`editor refresh` → `editor play`，`PhaseRunner` 全量跑 73/73 PASS、0 FAIL；本轮日志证据 `results/playmode_rerun_hunyuan4.txt`、`results/playmode_rerun_deepseek_v41.txt`；73 条断言行（名称 + 实测值）与基线逐行完全一致。
+4. **环境特性处理**：DeepSeek 轮首次 Play 出现跨 Play 静态计数累计（汇总 146=73+73，断言本身完整），确认本项目 Play Mode 不重载域后重置静态字段干净重跑，归档 73/0 的干净段（见 `docs/decisions.md` D12）。
+5. **完整对比表**：`docs/model_comparison.md`（20 个维度，含思考强度与可比性边界说明）。结论：机制正确性在三模型上完全复现、不受模型与思考强度影响；最终判断维持「机制正确（已验证），具备继续开发条件」。
 
 ## 验收结果摘要
 
@@ -87,9 +96,11 @@ prompt/full_task_prompt.md    评测任务 Prompt 全文
 acceptance/checklist.md       阶段1~5逐条验收清单与证据索引
 results/playmode_log.txt      Play Mode 验收原始日志（基线3轮会话追加记录）
 results/playmode_rerun_hunyuan4.txt 混元4复跑日志段落（73/73 PASS）
-results/rerun_environment_check.md  复跑前置环境与设置检查记录
+results/playmode_rerun_deepseek_v41.txt Deepseek-V4.1-flash 复跑日志段落（73/73 PASS）
+results/rerun_environment_check.md  复跑前置环境与设置检查记录（混元4）
+results/rerun_environment_check_deepseek.md 复跑前置环境与设置检查记录（DeepSeek）
 docs/decisions.md             技术选择与修复决策记录
 docs/defect_report.md         缺陷报告
-docs/model_comparison.md      两轮大模型对比评测表（19 维度）
+docs/model_comparison.md      三模型横向对比评测表（20 维度）
 project/                      团结引擎工程（Assets、Packages、ProjectSettings）
 ```

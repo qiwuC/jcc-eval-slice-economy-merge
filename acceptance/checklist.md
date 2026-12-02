@@ -89,3 +89,19 @@
 | 复跑后编辑器状态 | `State ready`，stopped/idle，Console 0 error(s) | `tuanjie status` |
 
 对比表见 `docs/model_comparison.md`；复跑未修改任何游戏代码，复跑条件与基线等价。
+
+## 复跑（Deepseek-V4.1-flash，思考强度 max，2026-12-02）—— 全部验收重跑结果
+
+| 复跑项 | 结果 | 证据 |
+| --- | --- | --- |
+| 前置环境与设置检查（10 项 + 7 脚本+场景哈希 0 差异；编辑器未重启） | 通过 | `results/rerun_environment_check_deepseek.md` |
+| 编译状态 | 通过（0 errors，`compileFailed=False`） | Bridge / `editor refresh` |
+| A1~E1（阶段1，13 断言） | 全部通过 | `results/playmode_rerun_deepseek_v41.txt` |
+| A2~F2（阶段2，21 断言） | 全部通过 | 同上 |
+| A3~D3（阶段3，39 断言） | 全部通过 | 同上 |
+| 全量汇总 | **73 PASS / 0 FAIL**；阶段累计 13/34/73 | `=== all phases done \| passed=73 failed=0 ===` |
+| 三方逐行比对 | 与基线（GLM5.3-flash-MAX）、混元4（high）的 73 条 PASS 行**双向完全一致** | `Compare-Object` 输出 IDENTICAL |
+| 跨 Play 静态累计 | 首次 Play 汇总 146（73+73，断言完整）；重置静态后干净重跑 73/0，归档干净段 | 见 `docs/decisions.md` D12 |
+| 复跑后编辑器状态 | `State ready`，stopped/idle，Console 0 error(s) | `tuanjie status` |
+
+三方对比表见 `docs/model_comparison.md`（20 维度）；复跑未修改任何游戏代码。
