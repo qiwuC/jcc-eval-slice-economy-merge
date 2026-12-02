@@ -42,6 +42,15 @@
 
 单次 Play Mode 全量跑合计 **73 条断言全部通过，0 失败**（证据：`results/playmode_log.txt`，`=== all phases done | passed=73 failed=0 ===`）。
 
+## 新模型复跑与对比评测
+
+2026-12-02 用户将调用的大模型切换为 **混元4** 后，以同一份 Prompt、同一份切片代码（7 个脚本与场景 SHA256 与归档副本 0 差异，复跑期间未改代码）完成复跑：
+
+1. **先检查环境**：git 版本/身份/仓库状态/远程、编辑器进程与 Bridge、文件体积、Console 错误（详见 `results/rerun_environment_check.md`）。发现编辑器已重启（PID 22016→41968、Bridge 端口 7672→8906），确认为进程级差异、非切片行为影响。
+2. **再核验设置**：脚本/场景哈希等价、`GameBootstrap`/`PhaseRunner` 组件、TMP Settings、编译 0 错误、未处于 Play Mode。
+3. **再执行验证**：`editor refresh` → `editor play`，`PhaseRunner` 全量跑 **73/73 PASS、0 FAIL**，本轮日志证据 `results/playmode_rerun_hunyuan4.txt`；73 条断言行（名称 + 实测值）与基线**逐行完全一致**。
+4. **完整对比表**：`docs/model_comparison.md`（19 个维度，含可比性边界说明）。结论：机制正确性不受模型切换影响，最终判断维持「机制正确（已验证），具备继续开发条件」。
+
 ## 验收结果摘要
 
 - **阶段 1（经济循环）**：初始 50 金利息 5；49 金结算利息 4 / 50 金利息 5；1 金刷新拒收不扣费并有「金币不足」提示，2 金刷新后余额 0 且槽位仍 5；连胜 0→2 的结算增量 = 5 + 利息 + 1（实测 delta=11）；连续 5 回合无 NaN/负值
@@ -76,8 +85,11 @@
 README.md                     本文件
 prompt/full_task_prompt.md    评测任务 Prompt 全文
 acceptance/checklist.md       阶段1~5逐条验收清单与证据索引
-results/playmode_log.txt      Play Mode 验收原始日志（3轮会话追加记录）
+results/playmode_log.txt      Play Mode 验收原始日志（基线3轮会话追加记录）
+results/playmode_rerun_hunyuan4.txt 混元4复跑日志段落（73/73 PASS）
+results/rerun_environment_check.md  复跑前置环境与设置检查记录
 docs/decisions.md             技术选择与修复决策记录
 docs/defect_report.md         缺陷报告
+docs/model_comparison.md      两轮大模型对比评测表（19 维度）
 project/                      团结引擎工程（Assets、Packages、ProjectSettings）
 ```

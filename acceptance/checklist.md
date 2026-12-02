@@ -74,3 +74,18 @@
 - A4（归档文件齐全非空）：通过 —— 本仓库即产物，`README.md`、`prompt/full_task_prompt.md`、`acceptance/checklist.md`、`results/playmode_log.txt`、`docs/decisions.md`、`docs/defect_report.md`、`project/`（Scripts 7 个 .cs + 场景 + URP 设置 + TMP Essentials + Packages 清单 + ProjectSettings）全部存在且非空。
 - B4（README 最终判断）：通过 —— README「最终判断」节给出「机制正确（已验证），具备继续开发条件」及 4 条依据。
 - A5/B5/C5（推送与远端验证）：见 git 提交后验证记录（commit 摘要与 SHA 比对见 README 看板状态及最终摘要）。
+
+## 复跑（混元4，2026-12-02）—— 全部验收重跑结果
+
+| 复跑项 | 结果 | 证据 |
+| --- | --- | --- |
+| 前置环境与设置检查（10 项 + 等价性 7 文件哈希） | 通过 | `results/rerun_environment_check.md` |
+| 编译状态 | 通过（0 errors，`compileFailed=False`） | Bridge / `editor refresh` |
+| A1~E1（阶段1，13 断言） | 全部通过 | `results/playmode_rerun_hunyuan4.txt` |
+| A2~F2（阶段2，21 断言） | 全部通过 | 同上 |
+| A3~D3（阶段3，39 断言） | 全部通过 | 同上 |
+| 全量汇总 | **73 PASS / 0 FAIL**；阶段累计 13/34/73 | `=== all phases done \| passed=73 failed=0 ===` |
+| 与基线逐行比对 | 73 条 PASS 行（名称 + 实测值，含中文提示行）与基线完全一致 | `Compare-Object` 输出 PASS-LINE SETS IDENTICAL |
+| 复跑后编辑器状态 | `State ready`，stopped/idle，Console 0 error(s) | `tuanjie status` |
+
+对比表见 `docs/model_comparison.md`；复跑未修改任何游戏代码，复跑条件与基线等价。

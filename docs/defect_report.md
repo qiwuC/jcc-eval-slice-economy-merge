@@ -8,3 +8,7 @@
 
 1. `Button.onClick.AddListener` 传入返回 `bool` 的方法引用导致 CS0407，改为 lambda 包裹；
 2. PhaseRunner B3 账本模型初版两处记账错误，在首次运行前重写为严格期望模型。
+
+## 复跑（混元4，2026-12-02）
+
+同样**未发现需要记录的缺陷**：切换大模型后按「环境检查 → 设置核验 → Play Mode 验收」复跑，前置检查全部通过、编译 0 错误、全量 73 条断言 0 失败、无运行时异常，且 73 条断言行与基线逐行一致（证据 `results/playmode_rerun_hunyuan4.txt`、`results/rerun_environment_check.md`）。复跑期间未修改任何游戏代码，因此无新增修复项。
